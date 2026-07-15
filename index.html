@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EarnFlow — Turn Spare Time Into Steady Income</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F1B1E;
+    --surface:#16262A;
+    --surface-2:#1D2E32;
+    --surface-3:#233A3F;
+    --gold:#D4A94A;
+    --gold-bright:#E8C574;
+    --mint:#6FCF97;
+    --coral:#E08B6C;
+    --text:#EDEDE4;
+    --text-dim:#9FB0AE;
+    --text-faint:#6A7E7C;
+    --border:rgba(237,237,228,0.08);
+    --border-strong:rgba(237,237,228,0.16);
+    --radius:14px;
+    --display:'Space Grotesk',sans-serif;
+    --body:'Inter',sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:var(--body);cursor:pointer;}
+  ::selection{background:var(--gold);color:#0F1B1E;}
+
+  /* ---------- utility ---------- */
+  .page{display:none;}
+  .page.active{display:block;}
+  .container{max-width:1180px;margin:0 auto;padding:0 32px;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 26px;border-radius:999px;border:1px solid transparent;
+    font-size:14.5px;font-weight:600;letter-spacing:.01em;transition:transform .15s ease, background .2s ease, border-color .2s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--gold);color:#171008;}
+  .btn-primary:hover{background:var(--gold-bright);}
+  .btn-ghost{background:transparent;color:var(--text);border-color:var(--border-strong);}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold-bright);}
+  .btn-block{width:100%;}
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--mint);display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:'';width:16px;height:1px;background:var(--mint);display:inline-block;}
+  .focus-ring:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px;}
+
+  /* ================= SPLASH ================= */
+  #splash{
+    position:fixed;inset:0;background:var(--bg);z-index:999;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    transition:opacity .6s ease;
+  }
+  #splash.hide{opacity:0;pointer-events:none;}
+  .splash-stage{position:relative;width:220px;height:220px;}
+  .coin{
+    position:absolute;top:-40px;left:50%;
+    width:34px;height:34px;border-radius:50%;
+    background:linear-gradient(155deg,var(--gold-bright),var(--gold) 55%,#9c7a2e);
+    box-shadow:0 0 0 3px rgba(212,169,74,.15), 0 6px 14px rgba(0,0,0,.35);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-weight:600;font-size:14px;color:#171008;
+    animation:drop 1.4s cubic-bezier(.5,0,.75,0) forwards;
+  }
+  @keyframes drop{
+    0%{transform:translate(-50%,0) rotate(0deg);opacity:1;}
+    80%{transform:translate(-50%,178px) rotate(200deg);opacity:1;}
+    100%{transform:translate(-50%,190px) rotate(230deg);opacity:0;}
+  }
+  .wallet{
+    position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+    width:120px;height:80px;border-radius:12px 12px 18px 18px;
+    background:var(--surface-2);border:1px solid var(--border-strong);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.03);
+  }
+  .wallet::before{
+    content:'';position:absolute;top:-9px;left:14px;right:14px;height:18px;
+    border-radius:8px 8px 0 0;background:var(--surface-3);border:1px solid var(--border-strong);border-bottom:none;
+  }
+  .wallet::after{
+    content:'';position:absolute;top:26px;right:-6px;width:16px;height:16px;border-radius:4px;
+    background:var(--gold);box-shadow:-1px 0 0 rgba(0,0,0,.2);
+  }
+  .splash-word{
+    margin-top:38px;font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:.02em;
+    display:flex;gap:2px;
+  }
+  .splash-word span{opacity:0;animation:pop .4s ease forwards;}
+  @keyframes pop{to{opacity:1;transform:translateY(0);}from{transform:translateY(6px);}}
+  .splash-tagline{margin-top:8px;color:var(--text-faint);font-family:var(--mono);font-size:12px;letter-spacing:.08em;opacity:0;animation:pop .5s ease forwards;animation-delay:1.4s;}
+
+  /* ================= NAV ================= */
+  header.site-nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(15,27,30,.85);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-row{display:flex;align-items:center;justify-content:space-between;height:76px;}
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:19px;}
+  .logo-mark{
+    width:30px;height:30px;border-radius:8px;background:linear-gradient(155deg,var(--gold-bright),var(--gold));
+    display:flex;align-items:center;justify-content:center;color:#171008;font-family:var(--mono);font-weight:700;font-size:14px;
+  }
+  .nav-actions{display:flex;align-items:center;gap:12px;}
+  .nav-links{display:flex;gap:28px;color:var(--text-dim);font-size:14.5px;font-weight:500;}
+  .nav-links a:hover{color:var(--text);}
+  @media (max-width:760px){.nav-links{display:none;}}
+
+  /* ================= HERO ================= */
+  .hero{padding:96px 0 72px;position:relative;overflow:hidden;}
+  .hero::before{
+    content:'';position:absolute;top:-200px;right:-150px;width:520px;height:520px;border-radius:50%;
+    background:radial-gradient(circle, rgba(212,169,74,.16), transparent 70%);pointer-events:none;
+  }
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;position:relative;}
+  @media (max-width:900px){.hero-grid{grid-template-columns:1fr;}}
+  .hero h1{
+    font-family:var(--display);font-size:52px;line-height:1.05;font-weight:700;letter-spacing:-.01em;
+    margin:18px 0 20px;
+  }
+  .hero h1 em{font-style:normal;color:var(--gold-bright);}
+  @media (max-width:600px){.hero h1{font-size:36px;}}
+  .hero p.lead{color:var(--text-dim);font-size:17px;line-height:1.65;max-width:480px;margin-bottom:32px;}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:36px;}
+  .hero-note{font-family:var(--mono);font-size:12.5px;color:var(--text-faint);}
+
+  .ticker-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:28px;position:relative;
+  }
+  .ticker-label{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);display:flex;justify-content:space-between;align-items:center;}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);display:inline-block;box-shadow:0 0 0 0 rgba(111,207,151,.6);animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(111,207,151,.5);}70%{box-shadow:0 0 0 8px rgba(111,207,151,0);}100%{box-shadow:0 0 0 0 rgba(111,207,151,0);}}
+  .ticker-value{font-family:var(--mono);font-weight:600;font-size:40px;color:var(--gold-bright);margin:12px 0 6px;letter-spacing:-.01em;}
+  .ticker-sub{color:var(--text-dim);font-size:13.5px;margin-bottom:22px;}
+  .ticker-rows{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--border);}
+  .ticker-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:13.5px;}
+  .ticker-row span:first-child{color:var(--text-dim);}
+  .ticker-row span:last-child{font-family:var(--mono);color:var(--text);}
+  .up{color:var(--mint);}
+
+  /* ================= STATS BAR ================= */
+  .stats-bar{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface);}
+  .stats-row{display:flex;justify-content:space-between;padding:34px 0;flex-wrap:wrap;gap:24px;}
+  .stat{flex:1;min-width:140px;}
+  .stat b{display:block;font-family:var(--mono);font-size:28px;color:var(--text);font-weight:600;}
+  .stat span{color:var(--text-faint);font-size:12.5px;}
+
+  /* ================= SECTIONS shared ================= */
+  section.block{padding:88px 0;}
+  .block-head{max-width:560px;margin-bottom:52px;}
+  .block-head h2{font-family:var(--display);font-size:34px;font-weight:700;margin:14px 0 12px;letter-spacing:-.01em;}
+  .block-head p{color:var(--text-dim);font-size:15.5px;line-height:1.6;}
+
+  /* ---- how it works ---- */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+  @media (max-width:900px){.steps{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.steps{grid-template-columns:1fr;}}
+  .step-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px 22px;position:relative;}
+  .step-num{font-family:var(--mono);color:var(--gold);font-size:13px;letter-spacing:.06em;}
+  .step-card h3{font-family:var(--display);font-size:18px;margin:14px 0 8px;}
+  .step-card p{color:var(--text-dim);font-size:13.8px;line-height:1.55;}
+  .step-card:not(:last-child)::after{
+    content:'→';position:absolute;right:-24px;top:50%;transform:translateY(-50%);color:var(--text-faint);font-size:16px;
+  }
+  @media (max-width:900px){.step-card::after{display:none;}}
+
+  /* ---- categories ---- */
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  @media (max-width:900px){.cat-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.cat-grid{grid-template-columns:1fr;}}
+  .cat-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .cat-card:hover{border-color:var(--border-strong);transform:translateY(-3px);}
+  .cat-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:16px;}
+  .cat-card h4{font-family:var(--display);font-size:16.5px;margin:0 0 8px;}
+  .cat-card p{color:var(--text-dim);font-size:13.2px;line-height:1.5;margin-bottom:14px;}
+  .cat-pay{font-family:var(--mono);color:var(--gold-bright);font-size:13.5px;font-weight:600;}
+
+  /* ---- testimonials ---- */
+  .testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  @media (max-width:900px){.testi-grid{grid-template-columns:1fr;}}
+  .testi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;}
+  .testi-quote{font-size:14.5px;line-height:1.65;color:var(--text);margin-bottom:18px;}
+  .testi-who{display:flex;align-items:center;gap:10px;}
+  .testi-avatar{width:34px;height:34px;border-radius:50%;background:var(--surface-3);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;color:var(--gold-bright);}
+  .testi-name{font-size:13.5px;font-weight:600;}
+  .testi-role{font-size:12px;color:var(--text-faint);}
+
+  footer.site-footer{border-top:1px solid var(--border);padding:40px 0;color:var(--text-faint);font-size:13px;}
+
+  /* ================= AUTH PAGE ================= */
+  .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;position:relative;}
+  .auth-wrap::before{
+    content:'';position:absolute;top:-160px;left:-160px;width:420px;height:420px;border-radius:50%;
+    background:radial-gradient(circle, rgba(111,207,151,.12), transparent 70%);pointer-events:none;
+  }
+  .auth-card{
+    width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:20px;
+    padding:38px 34px;position:relative;z-index:1;
+  }
+  .auth-back{display:inline-flex;align-items:center;gap:6px;color:var(--text-faint);font-size:13px;margin-bottom:22px;}
+  .auth-back:hover{color:var(--text-dim);}
+  .auth-tabs{display:flex;background:var(--surface-2);border-radius:999px;padding:4px;margin-bottom:28px;}
+  .auth-tab{flex:1;text-align:center;padding:9px 0;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--text-faint);transition:.2s;cursor:pointer;}
+  .auth-tab.active{background:var(--gold);color:#171008;}
+  .auth-title{font-family:var(--display);font-size:24px;font-weight:700;margin-bottom:6px;}
+  .auth-sub{color:var(--text-dim);font-size:13.5px;margin-bottom:26px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12.5px;color:var(--text-dim);margin-bottom:7px;font-weight:500;}
+  .field input, .field select{
+    width:100%;background:var(--surface-2);border:1px solid var(--border-strong);border-radius:10px;
+    padding:12px 14px;color:var(--text);font-size:14.5px;font-family:var(--body);
+  }
+  .field input:focus, .field select:focus{outline:none;border-color:var(--gold);}
+  .field-error{color:var(--coral);font-size:12px;margin-top:6px;display:none;}
+  .auth-form{display:none;}
+  .auth-form.active{display:block;}
+  .auth-foot{text-align:center;font-size:13px;color:var(--text-faint);margin-top:20px;}
+  .auth-foot a{color:var(--gold-bright);font-weight:600;}
+  .auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--text-faint);font-size:12px;text-transform:uppercase;letter-spacing:.06em;}
+  .auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border-strong);}
+  .btn-google{background:#fff;color:#3c4043;border:1px solid var(--border-strong);}
+  .btn-google:hover{background:#f4f4f4;}
+
+  /* ================= DOB PAGE ================= */
+  .dob-card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 34px;position:relative;z-index:1;text-align:center;}
+  .dob-icon{
+    width:56px;height:56px;border-radius:16px;margin:0 auto 22px;background:var(--surface-2);
+    display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid var(--border-strong);
+  }
+  .dob-fields{display:flex;gap:10px;margin:24px 0 6px;text-align:left;}
+  .dob-fields .field{flex:1;margin-bottom:0;}
+  .progress-dots{display:flex;justify-content:center;gap:6px;margin-bottom:22px;}
+  .progress-dots span{width:22px;height:4px;border-radius:2px;background:var(--border-strong);}
+  .progress-dots span.done{background:var(--gold);}
+
+  /* ================= DASHBOARD ================= */
+  .dash-shell{display:flex;min-height:100vh;}
+  .dash-sidebar{
+    width:236px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);
+    padding:26px 18px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+  }
+  @media (max-width:860px){.dash-sidebar{display:none;}}
+  .dash-logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:17px;padding:0 8px 26px;}
+  .dash-nav{display:flex;flex-direction:column;gap:2px;flex:1;}
+  .dash-nav a{
+    display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;color:var(--text-dim);font-size:14px;font-weight:500;
+  }
+  .dash-nav a .ic{width:18px;text-align:center;}
+  .dash-nav a:hover{background:var(--surface-2);color:var(--text);}
+  .dash-nav a.active{background:var(--surface-2);color:var(--gold-bright);}
+  .dash-user{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--surface-2);margin-top:10px;}
+  .dash-user .av{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#171008;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--mono);}
+  .dash-user small{display:block;color:var(--text-faint);font-size:11px;}
+
+  .dash-main{flex:1;min-width:0;padding:30px 36px 60px;}
+  .dash-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:30px;flex-wrap:wrap;gap:16px;}
+  .dash-top h1{font-family:var(--display);font-size:26px;margin:0 0 6px;}
+  .dash-top p{color:var(--text-dim);font-size:14px;}
+  .logout-btn{font-size:13px;color:var(--text-faint);border:1px solid var(--border-strong);padding:9px 16px;border-radius:999px;background:transparent;}
+  .logout-btn:hover{color:var(--coral);border-color:var(--coral);}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:30px;}
+  @media (max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:520px){.kpi-grid{grid-template-columns:1fr;}}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+  .kpi span.lbl{font-size:12px;color:var(--text-faint);font-family:var(--mono);letter-spacing:.05em;}
+  .kpi .val{font-family:var(--mono);font-size:24px;font-weight:600;margin:8px 0 4px;}
+  .kpi .delta{font-size:12px;}
+  .kpi .delta.up{color:var(--mint);}
+
+  .dash-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;margin-bottom:24px;}
+  @media (max-width:1000px){.dash-grid{grid-template-columns:1fr;}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .panel-head h3{font-family:var(--display);font-size:17px;}
+  .panel-head a{font-size:12.5px;color:var(--gold-bright);font-weight:600;}
+
+  .chart-wrap{width:100%;height:170px;}
+  .task-list{display:flex;flex-direction:column;gap:10px;}
+  .task-row{
+    display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--surface-2);
+    border-radius:11px;border:1px solid var(--border);gap:12px;
+  }
+  .task-row .t-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;}
+  .task-row .t-info{flex:1;min-width:0;}
+  .task-row .t-info h5{font-size:14px;margin:0 0 2px;}
+  .task-row .t-info p{font-size:12px;color:var(--text-faint);margin:0;}
+  .task-row .t-pay{font-family:var(--mono);color:var(--gold-bright);font-weight:600;font-size:14px;white-space:nowrap;}
+  .mini-btn{font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:8px;background:var(--gold);color:#171008;white-space:nowrap;border:none;}
+  .mini-btn.done{background:transparent;border:1px solid var(--border-strong);color:var(--text-faint);}
+
+  .ref-box{background:var(--surface-2);border:1px dashed var(--border-strong);border-radius:11px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;}
+  .ref-box code{font-family:var(--mono);font-size:13.5px;color:var(--gold-bright);}
+  .copy-btn{font-size:12px;font-weight:600;padding:7px 12px;border-radius:7px;background:var(--surface-3);color:var(--text);border:1px solid var(--border-strong);}
+  .copy-btn.copied{background:var(--mint);color:#0F1B1E;border-color:var(--mint);}
+  .activity{display:flex;flex-direction:column;gap:14px;}
+  .activity-row{display:flex;gap:12px;align-items:flex-start;}
+  .activity-dot{width:8px;height:8px;border-radius:50%;background:var(--mint);margin-top:6px;flex-shrink:0;}
+  .activity-row p{font-size:13.2px;margin:0;}
+  .activity-row span{font-size:11.5px;color:var(--text-faint);}
+
+  .withdraw-methods{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+  .method-chip{padding:9px 14px;border-radius:9px;border:1px solid var(--border-strong);font-size:13px;color:var(--text-dim);cursor:pointer;}
+  .method-chip.active{border-color:var(--gold);color:var(--gold-bright);background:rgba(212,169,74,.08);}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120%);
+    background:var(--surface-3);border:1px solid var(--border-strong);padding:14px 22px;border-radius:11px;
+    font-size:13.5px;transition:transform .35s ease;z-index:200;display:flex;align-items:center;gap:10px;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .toast .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);}
+</style>
+</head>
+<body>
+
+<!-- ============ SPLASH ANIMATION ============ -->
+<div id="splash">
+  <div class="splash-stage">
+    <div class="coin" style="animation-delay:.0s; left:35%;">$</div>
+    <div class="coin" style="animation-delay:.15s; left:50%;">$</div>
+    <div class="coin" style="animation-delay:.3s; left:65%;">$</div>
+    <div class="coin" style="animation-delay:.45s; left:42%;">$</div>
+    <div class="coin" style="animation-delay:.6s; left:58%;">$</div>
+    <div class="wallet"></div>
+  </div>
+  <div class="splash-word" id="splashWord"></div>
+  <div class="splash-tagline">LOADING YOUR EARNINGS DASHBOARD</div>
+</div>
+
+<!-- ============ PAGE 1: LANDING ============ -->
+<div class="page" id="page-landing">
+  <header class="site-nav">
+    <div class="container nav-row">
+      <div class="logo"><div class="logo-mark">EF</div>EarnFlow</div>
+      <nav class="nav-links">
+        <a href="#howit">How it works</a>
+        <a href="#tasks">Earning options</a>
+        <a href="#stories">Stories</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-ghost focus-ring" onclick="goToAuth('login')">Log in</button>
+        <button class="btn btn-primary focus-ring" onclick="goToAuth('signup')">Sign up free</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">No experience needed</div>
+        <h1>Turn spare time into <em>steady income</em>.</h1>
+        <p class="lead">EarnFlow connects you with real paid tasks, app tests, and referral rewards — payouts land in your wallet the same day you cash out.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary focus-ring" onclick="goToAuth('signup')">Start earning — it's free</button>
+          <button class="btn btn-ghost focus-ring" onclick="goToAuth('login')">I already have an account</button>
+        </div>
+        <div class="hero-note">Free to join · Withdraw from $2.00 · Trusted by 480,000+ earners worldwide</div>
+      </div>
+      <div class="ticker-card">
+        <div class="ticker-label">Paid out to earners <span class="live-dot"></span></div>
+        <div class="ticker-value" id="tickerValue">$0</div>
+        <div class="ticker-sub">Updates in real time as tasks are completed</div>
+        <div class="ticker-rows">
+          <div class="ticker-row"><span>Micro-tasks completed today</span><span id="tasksToday">0</span></div>
+          <div class="ticker-row"><span>Active earners right now</span><span id="activeNow">0</span></div>
+          <div class="ticker-row"><span>Avg. payout time</span><span class="up">6 min</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-bar">
+    <div class="container stats-row">
+      <div class="stat"><b>480K+</b><span>Registered earners</span></div>
+      <div class="stat"><b>$18.2M</b><span>Total paid out</span></div>
+      <div class="stat"><b>142</b><span>Countries supported</span></div>
+      <div class="stat"><b>4.7/5</b><span>Average earner rating</span></div>
+    </div>
+  </section>
+
+  <section class="block" id="howit">
+    <div class="container">
+      <div class="block-head">
+        <div class="eyebrow">The process</div>
+        <h2>From sign-up to first payout in four steps</h2>
+        <p>No applications, no interviews. Just a straight path from creating an account to cashing out.</p>
+      </div>
+      <div class="steps">
+        <div class="step-card"><div class="step-num">01</div><h3>Create your account</h3><p>Sign up with your email in under a minute — no fees, no hidden charges.</p></div>
+        <div class="step-card"><div class="step-num">02</div><h3>Confirm your details</h3><p>Verify your date of birth so we can match you with eligible tasks in your region.</p></div>
+        <div class="step-card"><div class="step-num">03</div><h3>Pick a task and earn</h3><p>Choose from surveys, app tests, referrals, or micro-tasks that fit your schedule.</p></div>
+        <div class="step-card"><div class="step-num">04</div><h3>Withdraw anytime</h3><p>Cash out to your bank, card, or mobile wallet once you cross the $2.00 minimum.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="tasks" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div class="block-head">
+        <div class="eyebrow">Ways to earn</div>
+        <h2>Pick the earning style that fits you</h2>
+        <p>Mix and match categories — most earners combine two or three to build a steady weekly income.</p>
+      </div>
+      <div class="cat-grid">
+        <div class="cat-card"><div class="cat-icon" style="background:rgba(212,169,74,.15);">📋</div><h4>Paid Surveys</h4><p>Share your opinion with brands on quick, mobile-friendly surveys.</p><div class="cat-pay">$0.40 – $3.20 / survey</div></div>
+        <div class="cat-card"><div class="cat-icon" style="background:rgba(111,207,151,.15);">📱</div><h4>App Testing</h4><p>Try new apps and games, report bugs, and get paid for feedback.</p><div class="cat-pay">$1.00 – $6.00 / test</div></div>
+        <div class="cat-card"><div class="cat-icon" style="background:rgba(224,139,108,.15);">🔗</div><h4>Referrals</h4><p>Invite friends and earn a share of what they make, for life.</p><div class="cat-pay">10% lifetime commission</div></div>
+        <div class="cat-card"><div class="cat-icon" style="background:rgba(212,169,74,.15);">⚡</div><h4>Micro-tasks</h4><p>Tag images, transcribe short clips, and other quick digital jobs.</p><div class="cat-pay">$0.10 – $0.90 / task</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="stories">
+    <div class="container">
+      <div class="block-head">
+        <div class="eyebrow">Earner stories</div>
+        <h2>People are building real side income</h2>
+      </div>
+      <div class="testi-grid">
+        <div class="testi-card"><p class="testi-quote">"I fill out surveys during my commute and it covers my phone bill every month without fail."</p><div class="testi-who"><div class="testi-avatar">R.</div><div><div class="testi-name">Rehan</div><div class="testi-role">Student earner</div></div></div></div>
+        <div class="testi-card"><p class="testi-quote">"App testing pays more than I expected, and cashing out to my wallet takes minutes."</p><div class="testi-who"><div class="testi-avatar">A.</div><div><div class="testi-name">Ayesha</div><div class="testi-role">Part-time earner</div></div></div></div>
+        <div class="testi-card"><p class="testi-quote">"My referral link alone brings in a steady amount every week from my friends' activity."</p><div class="testi-who"><div class="testi-avatar">B.</div><div><div class="testi-name">Bilal</div><div class="testi-role">Referral earner</div></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>© 2026 EarnFlow. All earnings estimates are illustrative.</div>
+      <div>
+        <a href="#" onclick="showToast('Support: support@earnflow.app');return false;">Support</a> ·
+        <a href="#" onclick="showToast('Terms of service — coming soon');return false;">Terms</a> ·
+        <a href="#" onclick="showToast('Privacy policy — coming soon');return false;">Privacy</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ PAGE 2: LOGIN / SIGNUP ============ -->
+<div class="page" id="page-auth">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <a href="#" class="auth-back" onclick="showPage('page-landing');return false;">← Back to home</a>
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Log in</div>
+        <div class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign up</div>
+      </div>
+
+      <div class="auth-form active" id="form-login">
+        <div class="auth-title">Welcome back</div>
+        <div class="auth-sub">Log in to check your tasks and balance.</div>
+        <div class="field"><label for="li-email">Email</label><input id="li-email" type="email" placeholder="you@example.com" class="focus-ring"></div>
+        <div class="field"><label for="li-pass">Password</label><input id="li-pass" type="password" placeholder="••••••••" class="focus-ring"></div>
+        <button class="btn btn-primary btn-block focus-ring" onclick="submitAuth('login')">Log in</button>
+        <div class="auth-divider"><span>or</span></div>
+        <button class="btn btn-google btn-block focus-ring" onclick="googleAuth()">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.86 2.7-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.95v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.66 9c0-.59.1-1.17.29-1.7V4.97H.95A9 9 0 0 0 0 9c0 1.45.35 2.83.95 4.03l3-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.46 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .95 4.97l3 2.33C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
+          Continue with Google
+        </button>
+        <div class="auth-foot">New to EarnFlow? <a href="#" onclick="switchAuthTab('signup');return false;">Create an account</a></div>
+      </div>
+
+      <div class="auth-form" id="form-signup">
+        <div class="auth-title">Create your account</div>
+        <div class="auth-sub">Start earning in less than a minute.</div>
+        <div class="field"><label for="su-name">Full name</label><input id="su-name" type="text" placeholder="Your name" class="focus-ring"></div>
+        <div class="field"><label for="su-email">Email</label><input id="su-email" type="email" placeholder="you@example.com" class="focus-ring"></div>
+        <div class="field"><label for="su-pass">Password</label><input id="su-pass" type="password" placeholder="Create a password" class="focus-ring"></div>
+        <button class="btn btn-primary btn-block focus-ring" onclick="submitAuth('signup')">Create account</button>
+        <div class="auth-divider"><span>or</span></div>
+        <button class="btn btn-google btn-block focus-ring" onclick="googleAuth()">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.86 2.7-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.95v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.66 9c0-.59.1-1.17.29-1.7V4.97H.95A9 9 0 0 0 0 9c0 1.45.35 2.83.95 4.03l3-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.46 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .95 4.97l3 2.33C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
+          Sign up with Google
+        </button>
+        <div class="auth-foot">Already earning with us? <a href="#" onclick="switchAuthTab('login');return false;">Log in</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PAGE 3: DATE OF BIRTH ============ -->
+<div class="page" id="page-dob">
+  <div class="auth-wrap">
+    <div class="dob-card">
+      <div class="progress-dots"><span class="done"></span><span class="done"></span><span></span></div>
+      <div class="dob-icon">🎂</div>
+      <div class="auth-title">Confirm your date of birth</div>
+      <div class="auth-sub">We use this to match you with tasks that are eligible in your region. You must be 16 or older to earn on EarnFlow.</div>
+      <div class="dob-fields">
+        <div class="field">
+          <label for="dob-day">Day</label>
+          <input id="dob-day" type="number" min="1" max="31" placeholder="DD" class="focus-ring">
+        </div>
+        <div class="field">
+          <label for="dob-month">Month</label>
+          <select id="dob-month" class="focus-ring">
+            <option value="">MM</option>
+            <option>January</option><option>February</option><option>March</option><option>April</option>
+            <option>May</option><option>June</option><option>July</option><option>August</option>
+            <option>September</option><option>October</option><option>November</option><option>December</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dob-year">Year</label>
+          <input id="dob-year" type="number" min="1940" max="2015" placeholder="YYYY" class="focus-ring">
+        </div>
+      </div>
+      <div class="field-error" id="dob-error">Please fill in day, month and year to continue.</div>
+      <button class="btn btn-primary btn-block focus-ring" style="margin-top:18px;" onclick="submitDob()">Continue to dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PAGE 4: DASHBOARD ============ -->
+<div class="page" id="page-dashboard">
+  <div class="dash-shell">
+    <aside class="dash-sidebar">
+      <div class="dash-logo"><div class="logo-mark">EF</div>EarnFlow</div>
+      <nav class="dash-nav" id="dashNav">
+        <a href="#" class="active" onclick="goToSection(event,'sec-overview')"><span class="ic">◆</span> Overview</a>
+        <a href="#" onclick="goToSection(event,'sec-tasks')"><span class="ic">✓</span> Tasks</a>
+        <a href="#" onclick="goToSection(event,'sec-referrals')"><span class="ic">🔗</span> Referrals</a>
+        <a href="#" onclick="goToSection(event,'sec-wallet')"><span class="ic">💳</span> Wallet</a>
+        <a href="#" onclick="goToSection(event,'sec-withdraw')"><span class="ic">⬇</span> Withdraw</a>
+        <a href="#" onclick="goToSection(event,'sec-settings')"><span class="ic">⚙</span> Settings</a>
+      </nav>
+      <div class="dash-user">
+        <div class="av" id="userInitial">U</div>
+        <div>
+          <div id="userName" style="font-size:13.5px;font-weight:600;">Earner</div>
+          <small>Member since 2026</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-top">
+        <div>
+          <h1 id="dashGreeting">Welcome back</h1>
+          <p>Here's how your earnings are shaping up today.</p>
+        </div>
+        <button class="logout-btn focus-ring" onclick="logout()">Log out</button>
+      </div>
+
+      <div class="kpi-grid" id="sec-overview">
+        <div class="kpi" id="sec-wallet"><span class="lbl">WALLET BALANCE</span><div class="val">$128.40</div><div class="delta up">+$6.20 today</div></div>
+        <div class="kpi"><span class="lbl">TODAY'S EARNINGS</span><div class="val">$6.20</div><div class="delta up">4 tasks completed</div></div>
+        <div class="kpi"><span class="lbl">REFERRAL EARNINGS</span><div class="val">$34.90</div><div class="delta up">3 active referrals</div></div>
+        <div class="kpi"><span class="lbl">PENDING WITHDRAWAL</span><div class="val">$0.00</div><div class="delta" style="color:var(--text-faint);">None in progress</div></div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="panel">
+          <div class="panel-head"><h3>Weekly earnings</h3><a href="#" onclick="showToast('Full report — coming soon');return false;">View report</a></div>
+          <div class="chart-wrap">
+            <svg viewBox="0 0 560 170" width="100%" height="100%" preserveAspectRatio="none">
+              <line x1="0" y1="150" x2="560" y2="150" stroke="rgba(237,237,228,0.08)" stroke-width="1"/>
+              <polyline id="earnLine" fill="none" stroke="#D4A94A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points=""/>
+              <polygon id="earnFill" fill="url(#earnGrad)" opacity="0.25" points=""/>
+              <defs>
+                <linearGradient id="earnGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D4A94A"/>
+                  <stop offset="100%" stop-color="#D4A94A" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <div class="panel" id="sec-referrals">
+          <div class="panel-head"><h3>Invite & earn</h3></div>
+          <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px;">Share your link — earn 10% of what your referrals make, for life.</p>
+          <div class="ref-box">
+            <code id="refCode">earnflow.app/r/user4821</code>
+            <button class="copy-btn focus-ring" onclick="copyRef()" id="copyBtn">Copy</button>
+          </div>
+          <div class="panel-head" style="margin-bottom:10px;"><h3 style="font-size:14px;">Recent activity</h3></div>
+          <div class="activity">
+            <div class="activity-row"><div class="activity-dot"></div><div><p>Survey completed — Consumer Habits</p><span>+$1.80 · 12 min ago</span></div></div>
+            <div class="activity-row"><div class="activity-dot"></div><div><p>Referral bonus from Ayesha K.</p><span>+$0.90 · 2 hrs ago</span></div></div>
+            <div class="activity-row"><div class="activity-dot"></div><div><p>App test completed — Fitly</p><span>+$3.50 · 5 hrs ago</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:24px;" id="sec-tasks">
+        <div class="panel-head"><h3>Available tasks</h3><a href="#" onclick="showToast('Showing all available tasks');return false;">Browse all</a></div>
+        <div class="task-list">
+          <div class="task-row">
+            <div class="t-icon" style="background:rgba(212,169,74,.15);">📋</div>
+            <div class="t-info"><h5>Shopping habits survey</h5><p>Est. 6 min · Consumer research panel</p></div>
+            <div class="t-pay">$1.20</div>
+            <button class="mini-btn focus-ring" onclick="startTask(this)">Start</button>
+          </div>
+          <div class="task-row">
+            <div class="t-icon" style="background:rgba(111,207,151,.15);">📱</div>
+            <div class="t-info"><h5>Test new budgeting app</h5><p>Est. 10 min · Report 3 bugs minimum</p></div>
+            <div class="t-pay">$3.50</div>
+            <button class="mini-btn focus-ring" onclick="startTask(this)">Start</button>
+          </div>
+          <div class="task-row">
+            <div class="t-icon" style="background:rgba(224,139,108,.15);">🏷️</div>
+            <div class="t-info"><h5>Tag 20 product images</h5><p>Est. 4 min · Micro-task batch #221</p></div>
+            <div class="t-pay">$0.60</div>
+            <button class="mini-btn focus-ring" onclick="startTask(this)">Start</button>
+          </div>
+          <div class="task-row" style="opacity:.55;">
+            <div class="t-icon" style="background:rgba(212,169,74,.15);">📋</div>
+            <div class="t-info"><h5>Streaming preferences survey</h5><p>Completed today</p></div>
+            <div class="t-pay">$0.90</div>
+            <button class="mini-btn done" disabled>Done</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="sec-withdraw" style="margin-bottom:24px;">
+        <div class="panel-head"><h3>Withdraw funds</h3></div>
+        <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px;">Available to withdraw: <strong style="color:var(--text);">$128.40</strong> · Minimum withdrawal $2.00</p>
+        <div class="withdraw-methods">
+          <div class="method-chip active" onclick="selectMethod(this)">Bank transfer</div>
+          <div class="method-chip" onclick="selectMethod(this)">Mobile wallet</div>
+          <div class="method-chip" onclick="selectMethod(this)">Gift card</div>
+        </div>
+        <div class="field" style="max-width:220px;">
+          <label for="wd-amount">Amount (USD)</label>
+          <input id="wd-amount" type="number" min="2" placeholder="e.g. 25.00" class="focus-ring">
+        </div>
+        <button class="btn btn-primary focus-ring" onclick="requestWithdraw()">Request withdrawal</button>
+      </div>
+
+      <div class="panel" id="sec-settings">
+        <div class="panel-head"><h3>Account settings</h3></div>
+        <div class="field" style="max-width:320px;">
+          <label for="set-name">Display name</label>
+          <input id="set-name" type="text" class="focus-ring" placeholder="Your name">
+        </div>
+        <div class="field" style="max-width:320px;">
+          <label for="set-email">Notification email</label>
+          <input id="set-email" type="email" class="focus-ring" placeholder="you@example.com">
+        </div>
+        <button class="btn btn-primary focus-ring" onclick="saveSettings()">Save changes</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toastMsg">Done</span></div>
+
+<script>
+  // ---------- SPLASH ----------
+  const word = "EarnFlow";
+  const splashWordEl = document.getElementById('splashWord');
+  [...word].forEach((ch,i)=>{
+    const s = document.createElement('span');
+    s.textContent = ch;
+    s.style.animationDelay = (0.75 + i*0.045)+'s';
+    splashWordEl.appendChild(s);
+  });
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hide');
+  }, 2300);
+  setTimeout(()=>{
+    document.getElementById('splash').style.display='none';
+  }, 2900);
+
+  // ---------- PAGE ROUTING ----------
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+  }
+  showPage('page-landing');
+
+  function goToAuth(mode){
+    showPage('page-auth');
+    switchAuthTab(mode);
+  }
+  function switchAuthTab(mode){
+    document.getElementById('tab-login').classList.toggle('active', mode==='login');
+    document.getElementById('tab-signup').classList.toggle('active', mode==='signup');
+    document.getElementById('form-login').classList.toggle('active', mode==='login');
+    document.getElementById('form-signup').classList.toggle('active', mode==='signup');
+  }
+
+  let pendingName = "Earner";
+  function submitAuth(mode){
+    if(mode==='signup'){
+      const name = document.getElementById('su-name').value.trim();
+      pendingName = name || "Earner";
+    } else {
+      const email = document.getElementById('li-email').value.trim();
+      pendingName = email ? email.split('@')[0] : "Earner";
+    }
+    showPage('page-dob');
+  }
+
+  function submitDob(){
+    const day = document.getElementById('dob-day').value;
+    const month = document.getElementById('dob-month').value;
+    const year = document.getElementById('dob-year').value;
+    const err = document.getElementById('dob-error');
+    if(!day || !month || !year){
+      err.style.display = 'block';
+      return;
+    }
+    err.style.display = 'none';
+    const cap = pendingName.charAt(0).toUpperCase()+pendingName.slice(1);
+    document.getElementById('dashGreeting').textContent = 'Welcome, ' + cap;
+    document.getElementById('userName').textContent = cap;
+    document.getElementById('userInitial').textContent = cap.charAt(0).toUpperCase();
+    showPage('page-dashboard');
+    drawChart();
+  }
+
+  function logout(){
+    showPage('page-landing');
+  }
+
+  function googleAuth(){
+    showToast('Connecting to Google…');
+    setTimeout(()=>{
+      pendingName = "Google User";
+      showPage('page-dob');
+      showToast('Signed in with Google');
+    }, 900);
+  }
+
+  // ---------- HERO TICKER ----------
+  function animateCount(el, target, duration, prefix){
+    const startTime = performance.now();
+    function step(now){
+      const progress = Math.min((now-startTime)/duration, 1);
+      const eased = 1 - Math.pow(1-progress, 3);
+      const val = target*eased;
+      el.textContent = prefix + Math.floor(val).toLocaleString();
+      if(progress<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  animateCount(document.getElementById('tickerValue'), 2458912, 2200, '$');
+  animateCount(document.getElementById('tasksToday'), 18432, 1800, '');
+  animateCount(document.getElementById('activeNow'), 6210, 1800, '');
+
+  setTimeout(()=>{
+    setInterval(()=>{
+      const el = document.getElementById('tickerValue');
+      const current = parseInt(el.textContent.replace(/[$,]/g,''));
+      el.textContent = '$' + (current + Math.floor(Math.random()*40+5)).toLocaleString();
+    }, 2600);
+  }, 2400);
+
+  // ---------- DASHBOARD CHART ----------
+  function drawChart(){
+    const points = [4,7,5,9,6,11,8].map((v,i)=>[i*(560/6), 150-(v*10)]);
+    const linePts = points.map(p=>p.join(',')).join(' ');
+    const fillPts = '0,150 ' + linePts + ' 560,150';
+    document.getElementById('earnLine').setAttribute('points', linePts);
+    document.getElementById('earnFill').setAttribute('points', fillPts);
+  }
+
+  // ---------- MISC DASHBOARD INTERACTIONS ----------
+  function copyRef(){
+    const btn = document.getElementById('copyBtn');
+    navigator.clipboard && navigator.clipboard.writeText(document.getElementById('refCode').textContent).catch(()=>{});
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='Copy'; btn.classList.remove('copied'); }, 1600);
+  }
+
+  function goToSection(e, id){
+    e.preventDefault();
+    document.querySelectorAll('#dashNav a').forEach(a=>a.classList.remove('active'));
+    e.currentTarget.classList.add('active');
+    const target = document.getElementById(id);
+    if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function saveSettings(){
+    const name = document.getElementById('set-name').value.trim();
+    if(name){
+      document.getElementById('userName').textContent = name;
+      document.getElementById('userInitial').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('dashGreeting').textContent = 'Welcome, ' + name;
+    }
+    showToast('Settings saved');
+  }
+
+  function selectMethod(el){
+    document.querySelectorAll('.method-chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function startTask(btn){
+    btn.textContent = 'Done';
+    btn.classList.add('done');
+    btn.disabled = true;
+    btn.closest('.task-row').style.opacity = '.55';
+    showToast('Task submitted — reward added to your balance');
+  }
+
+  function requestWithdraw(){
+    const amt = document.getElementById('wd-amount').value;
+    if(!amt || parseFloat(amt) < 2){
+      showToast('Enter an amount of at least $2.00');
+      return;
+    }
+    showToast('Withdrawal of $' + parseFloat(amt).toFixed(2) + ' requested');
+    document.getElementById('wd-amount').value = '';
+  }
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+  }
+</script>
+</body>
+</html>
